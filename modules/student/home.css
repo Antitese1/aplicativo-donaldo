@@ -1,0 +1,364 @@
+#main[data-view="inicio"] {
+  max-width: 1080px;
+  padding: 0 clamp(14px, 3vw, 28px) calc(95px + env(safe-area-inset-bottom));
+}
+.student-bar {
+  color: white;
+  background: var(--marinho);
+  box-shadow: 0 0 0 100vmax var(--marinho);
+  clip-path: inset(0 -100vmax);
+  padding: calc(10px + env(safe-area-inset-top)) 0 10px;
+}
+.student-avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #294969;
+  border: 1px solid #7092ae;
+  color: white;
+  font-size: 14px;
+  font-weight: 750;
+}
+#main .app-heading {
+  margin: clamp(18px, 3vw, 32px) 0 20px;
+}
+.student-overview {
+  display: grid;
+  grid-template-columns: 1.17fr 1fr;
+  gap: 20px;
+}
+.student-overview > div {
+  min-width: 0;
+}
+.student-overview .card {
+  margin: 0;
+  box-shadow: none;
+}
+.student-overview .hero {
+  background: var(--marinho);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(18px, 2.4vw, 26px) clamp(18px, 2.4vw, 26px) 6px;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  border-radius: 18px;
+}
+.student-overview .hero:before,
+.student-overview .hero:after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.student-overview .hero:before {
+  background: repeating-linear-gradient(116deg, transparent 0 17px, #275077 17px 19px);
+  clip-path: polygon(70% 0, 100% 0, 100% 100%, 49% 100%);
+}
+.student-overview .hero:after {
+  background: url("./barbell.svg") no-repeat right 0 top 6px/40% auto;
+}
+.student-overview .hero small {
+  color: var(--mint);
+  letter-spacing: 0.09em;
+  font-size: 11px;
+  max-width: 67%;
+}
+.student-overview .hero h2 {
+  margin: 10px 0 4px;
+  font-size: clamp(26px, 3.4vw, 39px);
+  max-width: 65%;
+}
+.student-overview .hero p {
+  color: #e0ebfc;
+  max-width: 68%;
+  font-size: 14px;
+}
+.student-overview .hero .btn.pri {
+  margin-top: 22px;
+  justify-content: space-between;
+  padding: 15px 18px;
+  background: var(--mint);
+  border-radius: 11px;
+  color: #07392e;
+}
+.student-overview .hero .btn.pri:hover {
+  background: #9bfadd;
+}
+.student-overview .hero .link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  min-height: 44px;
+  color: #ebf2ff;
+  font-size: 13px;
+}
+.student-overview .hero .link:hover {
+  text-decoration: underline;
+}
+.student-week {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+.weekly-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  flex: 1;
+  background: var(--paper);
+  padding: 20px;
+  border: 1px solid var(--borda);
+  border-radius: 17px;
+}
+.weekly-link h2,
+.student-title {
+  font-size: 19px;
+}
+.weekly-link .split-line > span {
+  font-size: 13px;
+  color: var(--acento);
+  font-weight: 650;
+}
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: 18px;
+}
+.week-days > span {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  color: var(--sub);
+  font:
+    600 12px Inter,
+    sans-serif;
+}
+.week-days b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: clamp(30px, 8vw, 38px);
+  aspect-ratio: 1;
+  background: #edf2f8;
+  color: #29445e;
+  font-size: 14px;
+}
+.week-days .done b {
+  background: #cef6e6;
+  color: #056046;
+  font-size: 18px;
+}
+.week-days [aria-current] b {
+  background: var(--acento);
+  color: white;
+}
+.week-days [aria-current] {
+  color: var(--acento);
+}
+.weekly-rank {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-radius: 14px;
+  background: #fff0c8;
+  padding: 18px 20px;
+  color: #70420a;
+  font-size: 15px;
+}
+.weekly-rank span {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 700;
+}
+.student-title {
+  margin: 26px 0 12px;
+}
+.student-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.student-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--txt);
+  font: inherit;
+  padding: 18px;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+}
+.student-link span {
+  flex: 1;
+  min-width: 0;
+}
+.student-link strong {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.student-link small {
+  display: block;
+  color: var(--sub);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.student-link svg:first-child {
+  color: var(--acento);
+}
+.student-link svg:last-child {
+  color: #59738d;
+}
+.student-link.attention small {
+  color: var(--ok);
+  font-weight: 650;
+}
+.student-link.attention:after {
+  content: "";
+  position: absolute;
+  background: #0a926d;
+  width: 7px;
+  height: 7px;
+  top: 10px;
+  right: 10px;
+  border-radius: 50%;
+}
+.student-link:hover,
+.weekly-link:hover,
+.weekly-rank:hover {
+  border-color: #a0bada;
+  filter: brightness(0.98);
+}
+nav.baixo {
+  justify-content: center;
+  gap: clamp(0px, 3vw, 46px);
+  padding-top: 6px;
+}
+nav.baixo a {
+  padding: 6px;
+  min-height: 48px;
+  min-width: 0;
+  width: 100%;
+  max-width: 105px;
+  justify-content: center;
+}
+nav.baixo a.sel {
+  background: #eaf2ff;
+}
+nav.baixo a span {
+  height: 21px;
+}
+nav.baixo a:hover {
+  color: var(--acento);
+}
+@media (max-width: 880px) {
+  .student-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 740px) {
+  .student-overview {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .student-overview .hero:after {
+    background-size: min(38%, 165px) auto;
+  }
+  .student-overview .hero .btn.pri {
+    margin-top: 16px;
+  }
+  .student-overview .hero p {
+    font-size: 13px;
+    max-width: 65%;
+  }
+  .weekly-link {
+    padding: 14px 12px;
+  }
+  .weekly-link h2,
+  .student-title {
+    font-size: 17px;
+  }
+  .weekly-link .split-line > span {
+    font-size: 12px;
+  }
+  .week-days {
+    margin-top: 12px;
+  }
+  .weekly-rank {
+    font-size: 14px;
+    padding: 14px;
+  }
+  .student-title {
+    margin-top: 20px;
+  }
+  .student-links {
+    gap: 9px;
+  }
+  .student-link {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 13px;
+  }
+  .student-link svg:last-child {
+    position: absolute;
+    right: 12px;
+    top: 16px;
+  }
+  .student-link.attention svg:last-child {
+    display: none;
+  }
+  .student-link strong {
+    font-size: 14px;
+  }
+  .student-link small {
+    font-size: 12px;
+  }
+  nav.baixo {
+    gap: 0;
+  }
+  nav.baixo a {
+    padding-inline: 1px;
+    font-size: clamp(10px, 2.8vw, 12px);
+  }
+}
+@media (max-width: 350px) {
+  .student-overview .hero:after {
+    background-size: 34% auto;
+  }
+  .student-link {
+    padding: 11px;
+  }
+  .week-days b {
+    width: 27px;
+  }
+}
+
+@media (min-width: 1020px) {
+  .student-links {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .student-link {
+    padding: 16px 12px;
+    gap: 8px;
+  }
+  .student-link strong {
+    font-size: 14px;
+  }
+  .student-link small {
+    font-size: 12px;
+  }
+}

@@ -20,6 +20,10 @@ Com Python 3.10 ou superior, na raiz desta pasta, execute
 python3 scripts/demo.py
 ```
 
+Abra o [app do aluno](http://127.0.0.1:8091/treinos/aluno.html) ou o
+[painel do personal](http://127.0.0.1:8091/treinos/). A barra da demonstração permite
+alternar os perfis no mesmo navegador. Recarregue a outra aba se estiver usando duas.
+
 Abra o [seletor da demonstração](http://127.0.0.1:8091/_demo/). Se a porta estiver ocupada,
 passe `--port 8092` e abra o endereço exibido pelo script. Use Ctrl+C para encerrar.
 Reinicie após alterar o código. A demonstração usa uma pasta temporária e substitui o

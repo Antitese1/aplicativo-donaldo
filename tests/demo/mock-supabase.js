@@ -926,7 +926,7 @@ if (!document.getElementById("demo-faixa")) {
     const d = document.createElement("div");
     d.id = "demo-faixa";
     d.innerHTML =
-      'Demonstração · dados fictícios · <a href="/_demo/" style="color:inherit">Ver telas</a>';
+      'Demo local <a href="/treinos/aluno.html">Aluno</a><a href="/treinos/">Personal</a><a href="/_demo/">Todas as telas</a>';
     d.style.cssText =
       "background:#ffd775;color:#222;font:600 12px/1.6 system-ui,sans-serif;text-align:center;padding:4px 6px";
     document.body.prepend(d);

@@ -1,3 +1,5 @@
+import { brand, icon } from '../shared/ui.js';
+import { dashboard, directory } from '../modules/coach/dashboard.js';
 // Área do personal: alunos, rotinas, treinos, biblioteca de treinos e de exercícios
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 import { SUPABASE_URL, SUPABASE_KEY } from '../config.js';
@@ -16,10 +18,20 @@ const CATEGORIAS = ['Musculação', 'Aeróbico', 'Funcional', 'Alongamento', 'Mo
 const SEL_ITEM = '*, exercicios(id,nome,grupo_muscular,video_url,categoria)';
 let sessao = null;
 document.title = APP_NOME + ' · Personal';
-$('#app-nome').textContent = APP_NOME;
+$('#app-nome').innerHTML = brand + esc(APP_NOME);
+const queueState = { term: '', filter: 'all' };
+const listState = { term: '', tab: 'ativos' };
+let returnTo = null;
+function rememberList(view, list) { returnTo = { view, list, y: window.scrollY }; }
+function restoreList(view) {
+  if (returnTo?.view !== view) return;
+  const y = returnTo.y;
+  returnTo = null;
+  requestAnimationFrame(() => scrollTo(0, y));
+}
 
 // ---------------- utilidades ----------------
-function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2800); }
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role','status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2800); }
 function salvo() { const s = $('#salvo'); s.classList.add('on'); clearTimeout(salvo.t); salvo.t = setTimeout(() => s.classList.remove('on'), 1300); }
 async function q(p) { const { data, error } = await p; if (error) { toast('Erro: ' + error.message); throw error; } return data; }
 function modal(html, cls = '') {
@@ -109,11 +121,22 @@ function telaLogin() {
   $('#lg-f').onsubmit = (e) => { e.preventDefault(); ir(); };
 }
 async function rota() {
-  if (!sessao) return telaLogin();
+  if (!sessao) {
+    queueState.term = listState.term = '';
+    queueState.filter = 'all';
+    listState.tab = 'ativos';
+    returnTo = null;
+    return telaLogin();
+  }
   $('#menu').classList.remove('oculto'); $('#sair').classList.remove('oculto');
   const [r, id] = location.hash.replace(/^#\/?/, '').split('/');
+  main.dataset.view = r || 'inicio';
   const sec = { aluno: 'alunos', rotina: null, treino: null, aerobico: null, feedbacks: 'inicio', atualizacoes: 'inicio', duvidas: 'inicio', frequencia: 'inicio', retencao: 'inicio', links: 'inicio' }[r] ?? r;
-  $$('#menu a').forEach((a) => a.classList.toggle('sel', sec != null && a.getAttribute('href') === '#/' + (sec || 'inicio')));
+  $$('#menu a').forEach((a) => {
+    const active = a.getAttribute('href') === '#/' + (sec || 'inicio');
+    a.classList.toggle('sel', active);
+    if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
   $$('.fundo').forEach((f) => f.remove()); // fecha janelas abertas ao trocar de tela
   main.innerHTML = '<p>Carregando…</p>';
   scrollTo(0, 0);
@@ -198,33 +221,23 @@ async function telaInicio() {
   const semana = new Set(ses.filter((x) => x.conta && diasEntre(x.data, hoje()) < 7).map((x) => x.aluno_id));
   const eng = comApp.length ? Math.round((comApp.filter((a) => semana.has(a.id)).length / comApp.length) * 100) : 0;
   const nFeed = ses.filter((x) => !x.resolvido).length, nDuv = duv.length, nDor = duv.filter((d) => d.dor).length;
-  const nAlerta = alertasDe(alunos, ult).filter((x) => x.tipo !== 'aval').length; // 'sem avaliação' não entra no contador
+  const alerts = alertasDe(alunos, ult);
+  const nAlerta = alerts.filter((x) => x.tipo !== 'aval').length; // 'sem avaliação' não entra no contador
   const hr = new Date().getHours(), ola = hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
   let nome = sessao.user.user_metadata?.nome || '';
   if (!nome) { try { nome = (await sb.auth.getUser()).data.user?.user_metadata?.nome || ''; } catch { /* sem nome: só a saudação */ } }
   const dataHoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  const bolinha = (n, cls = '') => (n ? `<i class="badge ${cls}">${n > 99 ? '99+' : n}</i>` : '');
-  main.innerHTML = `<div class="ola"><h1>${ola}${nome ? ', ' + esc(nome) : ''}!</h1><p>${esc(dataHoje[0].toUpperCase() + dataHoje.slice(1))}</p></div>
-    <div class="card atalhos">
-      <a href="#/feedbacks"><span class="ic">💬${bolinha(nFeed)}</span>Feedbacks</a>
-      <a href="#/atualizacoes"><span class="ic">🔔${bolinha(nAlerta)}</span>Atualizações</a>
-      <a href="#/duvidas"><span class="ic">🤖${bolinha(nDuv, nDor ? 'dor' : '')}</span>Dúvidas da IA</a>
-      <a href="#/frequencia"><span class="ic">📅</span>Frequência</a>
-    </div>
-    <h3>Seus alunos</h3>
-    <div class="blocos">
-      <button class="bloco azul" id="add"><span>➕</span><b>Adicionar aluno</b></button>
-      <a class="bloco azul" href="#/rotinas"><span>📋</span><b>Biblioteca de treinos</b></a>
-      <a class="bloco azul" href="#/links"><span>🔗${bolinha(alunos.filter((a) => a.novo_pelo_link).length)}</span><b>Link de cadastro e desafios</b></a>
-    </div>
-    <a class="bloco marinho largo" href="#/alunos"><span>👥</span><div><b>Alunos</b><div class="tags"><i class="ok">Ativos ${ativos.length}</i><i class="alerta">Inativos ${alunos.length - ativos.length}</i></div></div><em>›</em></a>
-    <a class="retencao" href="#/retencao"><span>📈 Retenção e engajamento</span><b>${eng}% treinaram nos últimos 7 dias ›</b></a>
-    <h3>Treinos</h3>
-    <div class="tiles">
-      <a href="#/rotinas"><span>📋</span>Biblioteca de treinos</a>
-      <a href="#/exercicios"><span>🏋️</span>Biblioteca de exercícios</a>
-      <a href="#/frequencia"><span>📊</span>Relatório de frequência</a>
-    </div>`;
+  if (main.dataset.view !== 'inicio') return;
+  dashboard({
+    main, students: ativos, alerts, sessions: ses, state: queueState, rate: eng,
+    days: Array.from({ length: 7 }, (_, i) => somaDias(hoje(), i - 6)),
+    counters: { feedback: nFeed, alerts: nAlerta, questions: nDuv, pain: nDor,
+      signups: alunos.filter((a) => a.novo_pelo_link).length },
+    greeting: ola + (nome ? ', ' + primeiroNome(nome) : '') + '!',
+    date: dataHoje[0].toUpperCase() + dataHoje.slice(1),
+    escape: esc, normalize: norm, openStudent: (list) => rememberList('inicio', list),
+  });
+  restoreList('inicio');
   $('#add').onclick = () => formAluno();
 }
 
@@ -439,22 +452,34 @@ async function telaAlunos() {
     q(sb.from('alunos').select('id,nome,email,whatsapp,sexo,ativo,rotinas(id,ativa)').order('nome')),
     ultimosTreinos(),
   ]);
-  let aba = 'ativos';
+  if (main.dataset.view !== 'alunos') return;
+  let aba = listState.tab, matches = [];
   const nAt = alunos.filter((a) => a.ativo !== false).length;
   main.innerHTML = `<a class="voltar" href="#/inicio">‹ Início</a><div class="cab"><h1>Alunos</h1><div class="acoes"><button class="btn pri" id="novo">+ Adicionar aluno</button></div></div>
     <div class="abas"><button data-aba="ativos" class="sel">Ativos (${nAt})</button><button data-aba="inativos">Inativos (${alunos.length - nAt})</button></div>
-    <input id="busca" placeholder="Buscar aluno…" style="margin-top:12px"><div class="lista" id="lista" style="margin-top:12px"></div>`;
+    <input id="busca" aria-label="Buscar aluno" type="search" placeholder="Buscar aluno…" style="margin-top:12px"><div class="lista" id="lista" style="margin-top:12px"></div>`;
   const desenha = () => {
-    const t = norm($('#busca').value);
-    $('#lista').innerHTML = alunos.filter((a) => (aba === 'ativos') === (a.ativo !== false) && norm(a.nome).includes(t)).map((a) => {
+    listState.tab = aba;
+    listState.term = $('#busca').value;
+    const t = norm(listState.term.trim());
+    $$('[data-aba]').forEach((b) => {
+      b.classList.toggle('sel', b.dataset.aba === aba);
+      b.setAttribute('aria-pressed', String(b.dataset.aba === aba));
+    });
+    matches = alunos.filter((a) => (aba === 'ativos') === (a.ativo !== false) && norm(a.nome).includes(t));
+    $('#lista').innerHTML = matches.map((a) => {
       const at = (a.rotinas || []).filter((r) => r.ativa).length, d = ult[a.id];
       return `<a class="linha" href="#/aluno/${a.id}"><div class="av">${esc((a.nome || '?')[0].toUpperCase())}</div>
         <div class="nm"><b>${esc(a.nome)}</b><small>${d ? 'Último treino ' + haDias(d) : 'Ainda não treinou pelo app'}</small></div>
         <span class="tag ${at ? 'ok' : 'alerta'}">${at ? 'Com treino' : 'Sem treino'}</span></a>`;
     }).join('') || '<p class="vazio">Nenhum aluno aqui.</p>';
   };
-  $$('[data-aba]').forEach((b) => b.onclick = () => { aba = b.dataset.aba; $$('[data-aba]').forEach((x) => x.classList.toggle('sel', x === b)); desenha(); });
-  $('#busca').oninput = desenha; desenha();
+  $$('[data-aba]').forEach((b) => b.onclick = () => { aba = b.dataset.aba; desenha(); });
+  $('#busca').value = listState.term;
+  $('#busca').oninput = desenha;
+  $('#lista').onclick = (e) => { if (e.target.closest('a')) rememberList('alunos', matches.map(({ id, nome }) => ({ id, nome }))); };
+  desenha();
+  restoreList('alunos');
   $('#novo').onclick = () => formAluno();
 }
 function formAluno(a = {}) {
@@ -503,7 +528,7 @@ const linhaRotina = (r, comStatus) => `<a class="linha" href="#/${r.tipo === 'ae
 const vistaFicha = {}; // lembra se a ficha estava em Treinos ou Aeróbico
 async function fotosFicha(a) {
   const { data: ff, error } = await sb.from('fotos_progresso').select('data,pose,caminho,peso_kg').eq('aluno_id', a.id).order('data', { ascending: false }).limit(90);
-  if (error || !$('#c-fotos')) return; // recurso ainda não ativado no banco
+  if (error || !$('#c-fotos') || location.hash.split('/').at(-1) !== a.id) return; // recurso ainda não ativado no banco
   $('#c-fotos').classList.remove('oculto');
   if (!ff.length) { $('#fotos-p').innerHTML = `<p class="vazio">Nenhuma foto ainda.</p>`; return; }
   const { data: su } = await sb.storage.from('progresso').createSignedUrls(ff.map((f) => f.caminho), 3600);
@@ -519,7 +544,7 @@ async function fotosFicha(a) {
 }
 async function cardAvalFicha(a) {
   const vs = await q(sb.from('avaliacoes').select('numero,status,criada_em,concluida_em,reavaliar_em').eq('aluno_id', a.id).order('numero', { ascending: false }).limit(1));
-  const el = $('#c-aval'); if (!el) return;
+  const el = $('#c-aval'); if (!el || location.hash.split('/').at(-1) !== a.id) return;
   const v = vs[0], h = hoje(), link = linkAval(a);
   let tag, txt;
   if (!v) { tag = ['Nunca fez', 'alerta']; txt = 'O aluno faz pelo app de treino (botão no Início) ou pelo link abaixo.'; }
@@ -546,19 +571,21 @@ async function telaAluno(id) {
   const feitosDias = new Set(ses4.filter((x) => x.conta).map((x) => x.data)), ult = ultS[0]?.data || null;
   const media = feitosDias.size / 4, semUlt = ult ? diasEntre(ult, h) : null;
   const eng = !a.user_id ? ['Sem app', ''] : semUlt == null ? ['Ainda não treinou', 'alerta'] : semUlt >= 14 ? ['Ausente', 'ruim'] : semUlt >= 7 || media < 2 ? ['Atenção', 'alerta'] : ['Engajado', 'ok'];
+  if (main.dataset.view !== 'aluno' || location.hash.split('/').at(-1) !== id) return;
   const inativo = a.ativo === false;
   const mus = rots.filter((r) => r.tipo !== 'aerobico'), aer = rots.filter((r) => r.tipo === 'aerobico');
-  main.innerHTML = `<a class="voltar" href="#/alunos">‹ Alunos</a>
+  main.innerHTML = `${directory(returnTo?.list, id, esc)}<section class="profile-body">
+    <a class="voltar" href="#/${returnTo?.view === 'inicio' ? 'inicio' : 'alunos'}">‹ ${returnTo?.view === 'inicio' ? 'Acompanhamento' : 'Alunos'}</a>
     <div class="ficha-cab"><div class="av grande">${esc((a.nome || '?')[0].toUpperCase())}</div><div><h1>${esc(a.nome)} ${faixaSvg(faixaDe(a))}</h1><p style="font-size:13px">${NIVEL_NOME[a.nivel_inicial || 'iniciante']} ao entrar · ${FAIXA_NOME[faixaDe(a)]}</p><p>${inativo ? '<span class="tag alerta">Inativo</span> ' : ''}${esc([a.email, a.whatsapp].filter(Boolean).join(' · ') || 'Sem e-mail cadastrado')}</p></div></div>
     <div class="abas" style="margin-top:14px"><button data-aba="inicio" class="sel">Início</button><button data-aba="opcoes">Opções</button></div>
     <div id="ab-inicio">
     <div class="card atalhos">
-      <a href="#" data-ir="rot" class="${!vistaFicha[id] || vistaFicha[id] === 'rot' ? 'sel' : ''}"><span class="ic">🏋️</span>Treinos</a>
-      <a href="#" data-ir="aer" class="${vistaFicha[id] === 'aer' ? 'sel' : ''}"><span class="ic">🏃</span>Aeróbico</a>
-      <a href="/painel.html?aluno=${a.id}" target="_blank" rel="noopener"><span class="ic">📋</span>Avaliações</a>
-      <a href="#" data-ir="sess" class="${vistaFicha[id] === 'sess' ? 'sel' : ''}"><span class="ic">📈</span>Progresso</a>
-      <a href="#" data-ir="ext" class="${vistaFicha[id] === 'ext' ? 'sel' : ''}"><span class="ic">⭐</span>Treinos extras</a>
-      <a href="#" data-ir="not" class="${vistaFicha[id] === 'not' ? 'sel' : ''}"><span class="ic">📝</span>Anotações e arquivos</a>
+      <a href="#" data-ir="rot" class="${!vistaFicha[id] || vistaFicha[id] === 'rot' ? 'sel' : ''}"><span class="ic">${icon('weights')}</span>Treinos</a>
+      <a href="#" data-ir="aer" class="${vistaFicha[id] === 'aer' ? 'sel' : ''}"><span class="ic">${icon('heart')}</span>Aeróbico</a>
+      <a href="/painel.html?aluno=${a.id}" target="_blank" rel="noopener"><span class="ic">${icon('form')}</span>Avaliações</a>
+      <a href="#" data-ir="sess" class="${vistaFicha[id] === 'sess' ? 'sel' : ''}"><span class="ic">${icon('chart')}</span>Progresso</a>
+      <a href="#" data-ir="ext" class="${vistaFicha[id] === 'ext' ? 'sel' : ''}"><span class="ic">${icon('plus')}</span>Treinos extras</a>
+      <a href="#" data-ir="not" class="${vistaFicha[id] === 'not' ? 'sel' : ''}"><span class="ic">${icon('note')}</span>Anotações e arquivos</a>
     </div>
     <div class="card"><h2>Frequência de treinos</h2><p style="font-size:12.5px">Esta semana</p>
       <div class="semana-p">${dias.map((d, i) => `<div><i class="${feitosDias.has(d) ? 'ok' : d < h ? 'falta' : d === h ? 'hoje' : ''}">${feitosDias.has(d) ? '✓' : d < h ? '✕' : ''}</i><small>${'STQQSSD'[i]}</small></div>`).join('')}</div></div>
@@ -597,7 +624,9 @@ async function telaAluno(id) {
       <label class="op" style="cursor:pointer"><span class="ic">📹</span><span style="flex:1">Análise de vídeo em teste<small style="display:block;font-size:12px;color:var(--sub);font-weight:500">Libera para este aluno terra, supino, puxador, tríceps pulley e rosca direta (ainda em calibração).</small></span><input type="checkbox" id="tv" ${a.testes_video ? 'checked' : ''} style="width:22px;height:22px"></label>
       <button class="btn pri larg" id="inativa">${inativo ? 'Reativar aluno' : 'Inativar aluno'}</button>
       <button class="link perigo" id="exclui">Excluir aluno</button>
-    </div></div>`;
+    </div></div></section>`;
+  const selected = $('.class-list [aria-current]');
+  if (selected) selected.parentElement.scrollTop = Math.max(0, selected.offsetTop - 150);
   $('#tv').onchange = async (e) => { await q(sb.from('alunos').update({ testes_video: e.target.checked }).eq('id', id)); a.testes_video = e.target.checked; toast(e.target.checked ? 'Análise de vídeo em teste liberada para ' + primeiroNome(a.nome) + '.' : 'Análise em teste desligada.'); };
   $$('[data-aba]').forEach((b) => b.onclick = () => { $$('[data-aba]').forEach((x) => x.classList.toggle('sel', x === b)); $('#ab-inicio').classList.toggle('oculto', b.dataset.aba !== 'inicio'); $('#ab-opcoes').classList.toggle('oculto', b.dataset.aba !== 'opcoes'); });
   $$('[data-ir]').forEach((l) => l.onclick = (e) => {
@@ -738,7 +767,7 @@ async function mandaLixo(id) {
 const tamTxt = (b) => (b >= 1048576 ? (b / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
 async function listaArquivos(id) {
   const l = await q(sb.from('arquivos_aluno').select('*').eq('aluno_id', id).order('criado_em', { ascending: false }));
-  const el = $('#arqs'); if (!el) return;
+  const el = $('#arqs'); if (!el || location.hash.split('/').at(-1) !== id) return;
   el.innerHTML = l.map((x) => `<div class="rot-l"><button class="linha" data-arq-ab="${x.id}"><div class="nm"><b>📄 ${esc(x.nome)}</b><small>${dataBR(x.criado_em.slice(0, 10))}${x.tamanho ? ' · ' + tamTxt(x.tamanho) : ''}</small></div></button><button class="btn sec peq perigo-t" data-arq-x="${x.id}">✕</button></div>`).join('') || '<p class="vazio">Nenhum arquivo.</p>';
   $$('[data-arq-ab]', el).forEach((b) => b.onclick = async () => {
     const x = l.find((y) => y.id === b.dataset.arqAb);

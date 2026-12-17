@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 235" fill="none">
+  <defs>
+    <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#82aeca"/><stop offset=".18" stop-color="#3e729d"/><stop offset=".58" stop-color="#133457"/><stop offset="1" stop-color="#061a32"/></linearGradient>
+    <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#6f93b7"/><stop offset=".23" stop-color="#d9f4f7"/><stop offset=".5" stop-color="#668bac"/><stop offset=".85" stop-color="#24435f"/><stop offset="1" stop-color="#a5bcdc"/></linearGradient>
+    <linearGradient id="face" x2=".7" y2="1"><stop stop-color="#315a84"/><stop offset=".64" stop-color="#112f51"/><stop offset="1" stop-color="#061b36"/></linearGradient>
+    <g id="plate">
+      <path d="M0-77h23a43 77 0 0 1 0 154H0a43 77 0 0 1 0-154" fill="url(#edge)" stroke="#072443"/>
+      <ellipse cx="23" rx="43" ry="77" fill="url(#face)" stroke="#5284a3" stroke-width="1.5"/>
+      <ellipse cx="23" rx="34" ry="63" stroke="#081f3a" stroke-width="4"/>
+      <ellipse cx="24" rx="34" ry="63" stroke="#407298" stroke-width="1.4"/>
+      <ellipse cx="24" rx="18" ry="34" fill="url(#edge)" stroke="#5483a4"/>
+      <path d="M-9-77h6a43 77 0 0 0 0 154h-6a43 77 0 0 1 0-154" fill="#69e7c5"/>
+    </g>
+  </defs>
+  <g transform="translate(170 119) rotate(-27)">
+    <path fill="url(#steel)" d="M-166-12H130v24h-296z"/>
+    <use href="#plate" transform="translate(-119) scale(.76)"/>
+    <use href="#plate" transform="translate(-95) scale(.88)"/>
+    <path fill="url(#steel)" d="M-77-10H95v20H-77z"/>
+    <path d="M-50-9h111v18H-50z" fill="#244765" opacity=".38"/>
+    <path d="M-39-9v18m5-18v18m69-18v18m5-18v18" stroke="#c0f4f0" stroke-width="2"/>
+    <use href="#plate" transform="translate(72) scale(1.04)"/>
+    <use href="#plate" transform="translate(99) scale(.9)"/>
+    <path fill="url(#steel)" d="M119-13h37v26h-37a7 13 0 0 1 0-26"/>
+    <ellipse cx="156" rx="8" ry="13" fill="#274561" stroke="#acc9db" stroke-width="2"/>
+    <ellipse cx="156" rx="4" ry="7" fill="#0b2442"/>
+  </g>
+</svg>
