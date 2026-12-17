@@ -5,8 +5,8 @@
 .vercel/
 _teste/
 .claude/
-config.js
-!treinos/app-config.js
+/config.js
+/treinos/app-config.js
 node_modules/
 supabase/.temp/
 supabase/.branches/

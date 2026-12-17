@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inscrição · Shape 12</title>
+<meta name="theme-color" content="#0f2a47">
+<link rel="icon" href="icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f3f6fa;--card:#fff;--txt:#0f1c2e;--sub:#5b6b80;--acento:#1a73e8;--borda:#dfe6ef;--ruim:#dc2626;--ok:#16a34a;--marinho:#0f2a47}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 Inter,system-ui,sans-serif}
+  header{background:var(--marinho);color:#fff;padding:22px 18px 46px;text-align:center}
+  header .logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--acento);font-weight:800;margin-bottom:8px}
+  header h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:#c4d3e6;font-size:14px}
+  main{max-width:460px;margin:-30px auto 30px;padding:0 16px}
+  .card{background:var(--card);border:1px solid var(--borda);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(15,42,71,.06)}
+  label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin-top:12px}
+  input,select{width:100%;margin-top:5px;padding:12px;border:1px solid var(--borda);border-radius:12px;font:inherit;color:var(--txt);background:#f8fafc}
+  input:focus,select:focus{outline:2px solid var(--acento);border-color:transparent}
+  .sx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}
+  .sx button{padding:12px;border:1px solid var(--borda);border-radius:12px;background:#f8fafc;font:600 15px Inter,sans-serif;color:var(--txt);cursor:pointer}
+  .sx button.sel{background:var(--acento);border-color:var(--acento);color:#fff}
+  .btn{display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:14px;background:var(--acento);color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}
+  .btn:disabled{opacity:.6}
+  .erro{color:var(--ruim);font-size:14px;margin-top:10px;min-height:1em}
+  .datas{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .datas span{background:rgba(255,255,255,.12);border-radius:99px;padding:4px 12px;font-size:13px}
+  .ok{text-align:center}.ok .ic{font-size:46px}.ok h2{margin:6px 0}
+  .desc{white-space:pre-line;color:var(--sub);margin:0 0 4px}
+</style>
+</head>
+<body>
+<header><div class="logo">S12</div><h1 id="tit">Carregando…</h1><p id="sub"></p><div class="datas" id="datas"></div></header>
+<main><div class="card" id="box"><p>Carregando…</p></div></main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+import { SUPABASE_URL, SUPABASE_KEY } from '../config.js';
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const dataBR = (d) => d.split('-').reverse().join('/');
+const codigo = new URLSearchParams(location.search).get('c') || '';
+const fim = (h) => { $('#box').innerHTML = h; };
+const { data: l } = await sb.rpc('link_info', { p_codigo: codigo });
+if (!l) { $('#tit').textContent = 'Link não encontrado'; fim('<p>Confira o link com o seu personal.</p>'); }
+else {
+  $('#tit').textContent = l.nome;
+  $('#sub').textContent = l.tipo === 'desafio' ? 'Inscrição no desafio' : 'Cadastro de aluno';
+  document.title = l.nome;
+  $('#datas').innerHTML = (l.inicio ? `<span>Início ${dataBR(l.inicio)}</span>` : '') + (l.fim ? `<span>Fim ${dataBR(l.fim)}</span>` : '');
+  if (!l.aberto) fim('<p style="text-align:center">As inscrições estão encerradas.</p>');
+  else {
+    let sexo = '';
+    fim(`${l.descricao ? `<p class="desc">${esc(l.descricao)}</p>` : ''}
+      <label>Nome completo<input id="nome" autocomplete="name" maxlength="80"></label>
+      <label>WhatsApp com DDD<input id="zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(17) 99999-9999"></label>
+      <label>E-mail<input id="email" type="email" autocomplete="email" maxlength="120"></label>
+      <label>Sexo<div class="sx"><button type="button" data-s="F">Feminino</button><button type="button" data-s="M">Masculino</button></div></label>
+      <label>Data de nascimento<input id="nasc" type="date" max="${new Date().toISOString().slice(0, 10)}"></label>
+      <p class="erro" id="erro"></p>
+      <button class="btn" id="env">${l.tipo === 'desafio' ? 'Quero participar' : 'Enviar cadastro'}</button>`);
+    document.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => { sexo = b.dataset.s; document.querySelectorAll('[data-s]').forEach((x) => x.classList.toggle('sel', x === b)); });
+    $('#env').onclick = async () => {
+      const nome = $('#nome').value.trim(), zap = $('#zap').value.replace(/\D/g, ''), email = $('#email').value.trim(), nasc = $('#nasc').value || null;
+      const err = nome.split(/\s+/).length < 2 ? 'Escreva nome e sobrenome.' : zap.length < 10 || zap.length > 13 ? 'WhatsApp inválido: coloque o DDD.' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'E-mail inválido.' : !sexo ? 'Escolha o sexo.' : '';
+      if (err) { $('#erro').textContent = err; return; }
+      $('#erro').textContent = ''; $('#env').disabled = true; $('#env').textContent = 'Enviando…';
+      const { data: r, error } = await sb.rpc('cadastro_publico', { p_codigo: codigo, p_nome: nome, p_whatsapp: zap, p_email: email, p_sexo: sexo, p_nascimento: nasc });
+      if (error || !r?.ok) { $('#erro').textContent = r?.erro || 'Não foi possível enviar. Tente de novo.'; $('#env').disabled = false; $('#env').textContent = 'Tentar de novo'; return; }
+      fim(`<div class="ok"><div class="ic">✅</div><h2>${r.ja ? 'Você já está cadastrado!' : 'Inscrição feita!'}</h2>
+        <p>Seu personal vai te mandar o acesso ao app pelo WhatsApp${l.inicio ? ` até o início, em ${dataBR(l.inicio)}` : ''}.</p></div>`);
+    };
+  }
+}
+</script>
+</body>
+</html>

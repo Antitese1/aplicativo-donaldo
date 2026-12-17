@@ -1,0 +1,16 @@
+_teste
+.env*
+_ferramentas
+README.md
+supabase
+ROADMAP.md
+docs
+scripts
+tests
+**/*.example.js
+.vscode
+package*.json
+eslint.config.js
+.prettier*
+prototypes
+node_modules

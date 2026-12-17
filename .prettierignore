@@ -1,0 +1,21 @@
+# Keep the imported application unchanged until each module is migrated.
+analise.js
+anamnese.js
+boneco.js
+compat.js
+demos.html
+/index.html
+main.js
+nuvem.js
+painel.html
+painel.js
+replay*.js
+testes.js
+treinos/*.html
+treinos/*.js
+!treinos/app-config.example.js
+treinos/manifest.json
+supabase/functions/
+vercel.json
+package-lock.json
+config.js
