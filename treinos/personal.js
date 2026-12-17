@@ -527,16 +527,18 @@ const linhaRotina = (r, comStatus) => `<a class="linha" href="#/${r.tipo === 'ae
 
 const vistaFicha = {}; // lembra se a ficha estava em Treinos ou Aeróbico
 async function fotosFicha(a) {
+  const gallery = $('#fotos-p');
   const { data: ff, error } = await sb.from('fotos_progresso').select('data,pose,caminho,peso_kg').eq('aluno_id', a.id).order('data', { ascending: false }).limit(90);
-  if (error || !$('#c-fotos') || location.hash.split('/').at(-1) !== a.id) return; // recurso ainda não ativado no banco
+  if (error || !gallery?.isConnected) return; // recurso ainda não ativado no banco
   $('#c-fotos').classList.remove('oculto');
-  if (!ff.length) { $('#fotos-p').innerHTML = `<p class="vazio">Nenhuma foto ainda.</p>`; return; }
+  if (!ff.length) { gallery.innerHTML = `<p class="vazio">Nenhuma foto ainda.</p>`; return; }
   const { data: su } = await sb.storage.from('progresso').createSignedUrls(ff.map((f) => f.caminho), 3600);
+  if (!gallery.isConnected) return;
   const url = {}; (su || []).forEach((u) => { if (u.signedUrl) url[u.path] = u.signedUrl; });
   const datas = [...new Set(ff.map((f) => f.data))];
   const POS = ['frente', 'lado', 'costas'];
   const ult = datas[0], dd = diasEntre(ult, hoje());
-  $('#fotos-p').innerHTML = `<p style="font-size:13px">${datas.length} envio${datas.length === 1 ? '' : 's'} · último em ${dataBR(ult)}${dd >= 30 ? ` <span class="tag alerta">atrasado ${dd - 30} dia${dd - 30 === 1 ? '' : 's'}</span>` : ''}</p>` + datas.map((d) => {
+  gallery.innerHTML = `<p style="font-size:13px">${datas.length} envio${datas.length === 1 ? '' : 's'} · último em ${dataBR(ult)}${dd >= 30 ? ` <span class="tag alerta">atrasado ${dd - 30} dia${dd - 30 === 1 ? '' : 's'}</span>` : ''}</p>` + datas.map((d) => {
     const l = ff.filter((f) => f.data === d), p = l.find((f) => f.peso_kg != null)?.peso_kg;
     return `<p style="margin-top:12px;font-weight:700;color:var(--txt)">${dataBR(d)}${p ? ' · ' + String(p).replace('.', ',') + ' kg' : ''}</p><div style="display:grid;grid-template-columns:repeat(3,minmax(0,160px));gap:8px;margin-top:6px">${POS.map((ps) => { const f = l.find((x) => x.pose === ps); return f && url[f.caminho] ? `<img src="${esc(url[f.caminho])}" alt="${ps}" data-zoomf style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;cursor:zoom-in">` : '<div></div>'; }).join('')}</div>`;
   }).join('');
@@ -625,6 +627,7 @@ async function telaAluno(id) {
       <button class="btn pri larg" id="inativa">${inativo ? 'Reativar aluno' : 'Inativar aluno'}</button>
       <button class="link perigo" id="exclui">Excluir aluno</button>
     </div></div></section>`;
+  const profile = $('.profile-body');
   const selected = $('.class-list [aria-current]');
   if (selected) selected.parentElement.scrollTop = Math.max(0, selected.offsetTop - 150);
   $('#tv').onchange = async (e) => { await q(sb.from('alunos').update({ testes_video: e.target.checked }).eq('id', id)); a.testes_video = e.target.checked; toast(e.target.checked ? 'Análise de vídeo em teste liberada para ' + primeiroNome(a.nome) + '.' : 'Análise em teste desligada.'); };
@@ -699,6 +702,7 @@ ${data.link}
     toast('Link copiado. Abrimos o WhatsApp com a mensagem pronta.');
   };
   q(sb.from('sessoes').select('id,data,treino_nome,treino_grupo,feitos,total_exercicios,volume_kg,esforco,comentario,conta,duracao_min,recordes,bonus_cargas,sessao_exercicios(exercicio_nome,troca)').eq('aluno_id', id).order('concluida_em', { ascending: false }).limit(30)).then((ss) => {
+    if (!profile.isConnected) return;
     $('#sess').innerHTML = ss.map((s) => `<div class="linha" style="cursor:default"><div class="nm"><b>${dataBR(s.data)} · ${esc(s.treino_nome || 'Treino')}${s.treino_grupo ? ' · ' + esc(s.treino_grupo) : ''}</b>
       <small>${s.duracao_min != null ? '🏃 Aeróbico · ' + s.duracao_min + ' min' : `${s.feitos}/${s.total_exercicios} exercícios · ${Math.round(s.volume_kg).toLocaleString('pt-BR')} kg`}${s.esforco != null ? ' · esforço ' + s.esforco + '/10' : ''}${s.comentario ? ' · “' + esc(s.comentario) + '”' : ''}${(s.recordes || []).map((x) => `<br>🏆 Recorde: ${esc(x.nome)} ${x.para > x.de ? x.de + ' → ' + x.para + ' kg' : x.para + ' kg × ' + x.reps_ant + ' → ' + x.reps + ' reps'}`).join('')}${(s.sessao_exercicios || []).filter((x) => x.troca).map((x) => `<br>⇄ ${esc(x.troca.de_nome)} → ${esc(x.exercicio_nome)}${x.troca.motivo ? ' (' + esc(x.troca.motivo) + ')' : ''}`).join('')}</small></div>
       <span class="tag ${s.conta ? 'ok' : ''}">${s.conta ? 'Contou' : 'Incompleto'}</span></div>`).join('') || '<p class="vazio">Nenhum treino registrado ainda.</p>';
@@ -708,6 +712,7 @@ ${data.link}
     const caminhos = av.filter((x) => x.foto).map((x) => x.foto);
     const urls = {};
     if (caminhos.length) { const { data } = await sb.storage.from('analises').createSignedUrls(caminhos, 3600); (data || []).forEach((u) => { if (u.signedUrl) urls[u.path] = u.signedUrl; }); }
+    if (!profile.isConnected) return;
     $('#anv').innerHTML = av.map((x) => { const [nt, cl] = NOTA[x.nota] || ['', '']; const ru = (x.resumo?.dicas || []).filter((d) => d.tipo !== 'ok'); return `<div class="linha" style="cursor:default;align-items:flex-start">
       ${x.foto && urls[x.foto] ? `<img src="${esc(urls[x.foto])}" alt="Repetição ${x.resumo?.rep_foto || ''}" data-zoom style="width:84px;height:auto;border-radius:10px;cursor:zoom-in;flex:none">` : ''}
       <div class="nm"><b>${x.visto ? '' : '🆕 '}${dataBR(x.criado_em.slice(0, 10))} · ${esc(x.exercicio_nome)}</b>
@@ -720,6 +725,7 @@ ${data.link}
   }).catch(() => {});
   fotosFicha(a);
   q(sb.from('duvidas').select('pergunta,resposta,dor,criado_em').eq('aluno_id', id).order('criado_em', { ascending: false }).limit(20)).then((dd) => {
+    if (!profile.isConnected) return;
     $('#duv').innerHTML = dd.map((d) => `<div class="linha" style="cursor:default"><div class="nm"><b>${d.dor ? '⚠️ ' : ''}${esc(d.pergunta)}</b><small>${dataBR(d.criado_em.slice(0, 10))} · ${esc(d.resposta || '')}</small></div></div>`).join('') || '<p class="vazio">Nenhuma dúvida ainda.</p>';
   }).catch(() => {});
   // ao criar uma rotina nova, oferece arquivar a anterior (o aluno vê só a mais recente ativa)
@@ -783,7 +789,7 @@ async function listaArquivos(id) {
 // ---------------- treinos extras (avulsos, por dia) ----------------
 async function listaExtras(a) {
   const l = await q(sb.from('treinos_extras').select('*').eq('aluno_id', a.id).order('data', { ascending: false }).limit(60));
-  const h = hoje(), el = $('#exts'); if (!el) return;
+  const h = hoje(), el = $('#exts'); if (!el || location.hash.split('/').at(-1) !== a.id) return;
   el.innerHTML = l.map((x) => `<div class="rot-l"><div class="linha" style="cursor:default"><div class="nm"><b>${esc(x.nome)}</b><small>${x.data === h ? 'Hoje' : dataBR(x.data)}${x.instrucoes ? ' · ' + esc(x.instrucoes.slice(0, 70)) + (x.instrucoes.length > 70 ? '…' : '') : ''}${x.video_url ? ' · 🎬 vídeo' : ''}</small></div>
     <span class="tag ${x.feito_em ? 'ok' : x.data < h ? 'ruim' : ''}">${x.feito_em ? 'Feito ✓' : x.data < h ? 'Não feito' : x.data === h ? 'Hoje' : 'Agendado'}</span></div>
     <a class="btn sec peq" target="_blank" rel="noopener" href="${zapAluno(a, `Olá, ${primeiroNome(a.nome)}! ${x.data === h ? 'Hoje' : 'Dia ' + dataBR(x.data)} tem treino extra no app: ${x.nome}. Abra o app para ver.`)}" title="Avisar no WhatsApp">💬</a>
