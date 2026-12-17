@@ -11,6 +11,7 @@ export default [
   {
     files: [
       "tests/**/*.js",
+      "prototypes/**/*.js",
       "modules/**/*.js",
       "shared/**/*.js",
       "**/*.example.js",

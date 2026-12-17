@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shape 12 · Primeira proposta de interface</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #0f2a47;
+        --blue: #0e57cf;
+        --soft: #516380;
+        --line: #dae3ed;
+        --ok: #0a7052;
+        --paper: #fcfdff;
+        --mint: #77ecc8;
+      }
+      body {
+        margin: 0;
+        background: #e8eef4;
+        color: var(--ink);
+        font:
+          16px/1.4 "Avenir Next",
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        max-width: 1240px;
+        margin: auto;
+        padding: clamp(14px, 3vw, 40px);
+      }
+      header,
+      .row,
+      nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      header {
+        margin: 0 0 26px;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        letter-spacing: -0.04em;
+        line-height: 1.15;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(28px, 4vw, 44px);
+      }
+      h2 {
+        font-size: 27px;
+      }
+      h3 {
+        font-size: 19px;
+      }
+      .brand,
+      small {
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+      .brand {
+        color: var(--blue);
+        margin-bottom: 10px;
+      }
+      header p {
+        color: var(--soft);
+        max-width: 34ch;
+        font-size: 15px;
+      }
+      section {
+        min-width: 0;
+        scroll-margin-top: 10px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+      }
+      .caption {
+        font-size: 14px;
+        letter-spacing: 0.02em;
+        margin-bottom: 10px;
+        font-weight: 650;
+      }
+      .caption b {
+        color: var(--blue);
+        margin-right: 6px;
+      }
+      .screen {
+        background: var(--paper);
+        border-radius: 22px;
+        overflow: hidden;
+        border: 1px solid #cad6e4;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      section {
+        display: flex;
+        flex-direction: column;
+      }
+      .hero,
+      .bar {
+        background: var(--ink);
+        color: var(--paper);
+        padding: 20px;
+      }
+      .hero {
+        padding-bottom: 22px;
+        position: relative;
+        isolation: isolate;
+      }
+      .hero:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: repeating-linear-gradient(115deg, transparent 0 14px, #275787 14px 16px);
+        clip-path: polygon(86% 0, 100% 0, 100% 100%, 56% 100%);
+      }
+      .hero small,
+      .bar small {
+        color: #bcd5ff;
+      }
+      .hero h2 {
+        margin: 26px 0 4px;
+      }
+      .hero p,
+      .bar p {
+        color: #d6e6fa;
+        font-size: 14px;
+      }
+      a,
+      button,
+      input,
+      summary {
+        font: inherit;
+        color: inherit;
+        touch-action: manipulation;
+      }
+      a,
+      button,
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      a,
+      button {
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 0;
+        border-radius: 10px;
+        text-decoration: none;
+      }
+      a:hover,
+      button:hover,
+      summary:hover {
+        filter: brightness(0.92);
+        text-decoration: underline;
+      }
+      :focus-visible {
+        outline: 3px solid #e6761b;
+        outline-offset: 2px;
+      }
+      .cta {
+        background: var(--mint);
+        color: #07372c;
+        margin-top: 20px;
+        justify-content: space-between;
+        padding: 0 16px;
+      }
+      .cta span {
+        font-size: 22px;
+      }
+      .body {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        flex: 1;
+      }
+      .week {
+        display: flex;
+        justify-content: space-between;
+        color: var(--soft);
+        font-size: 13px;
+        text-align: center;
+      }
+      .week b {
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        margin-top: 5px;
+        background: #eef2f7;
+      }
+      .week .done {
+        background: #d3f4e8;
+        color: var(--ok);
+      }
+      .week .today {
+        background: var(--blue);
+        color: var(--paper);
+      }
+      .muted {
+        color: var(--soft);
+        font-size: 14px;
+      }
+      .rank {
+        background: #fff3ce;
+        color: #76400a;
+        padding: 12px 14px;
+        border-radius: 9px;
+        font-size: 14px;
+      }
+      details {
+        border-top: 1px solid var(--line);
+        padding-top: 2px;
+      }
+      summary {
+        padding: 13px 0;
+        min-height: 48px;
+        font-size: 15px;
+      }
+      details p {
+        font-size: 14px;
+        color: var(--soft);
+        padding-bottom: 8px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 17px;
+      }
+      .bar strong {
+        letter-spacing: -0.04em;
+      }
+      .bar span {
+        font-size: 13px;
+      }
+      input[type="search"] {
+        width: 100%;
+        border: 1px solid #99afc7;
+        padding: 12px;
+        border-radius: 9px;
+        background: #f6f9fd;
+        min-height: 48px;
+      }
+      .eyebrow {
+        font-size: 13px;
+        color: var(--blue);
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .series {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.3fr 1fr;
+        align-items: center;
+        text-align: center;
+        gap: 8px 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      .series b {
+        font-size: 12px;
+        color: var(--soft);
+      }
+      .series input {
+        min-width: 0;
+        width: 100%;
+        height: 48px;
+        text-align: center;
+        border-radius: 8px;
+        border: 1px solid #99afc7;
+        font-weight: 650;
+        background: #f7faff;
+      }
+      .series label {
+        min-height: 48px;
+        min-width: 48px;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      .series input[type="checkbox"] {
+        width: 32px;
+        height: 32px;
+        accent-color: var(--ok);
+        cursor: pointer;
+      }
+      meter {
+        display: block;
+        appearance: none;
+        border: none;
+        width: 100%;
+        height: 9px;
+        background: #e4ebf4;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      meter::-webkit-meter-bar {
+        background: #e4ebf4;
+        border: none;
+      }
+      meter::-webkit-meter-optimum-value {
+        background: var(--ok);
+      }
+      .state {
+        font-size: 14px;
+        color: var(--ok);
+        min-height: 40px;
+        font-weight: 650;
+      }
+      .group details:last-child {
+        border-bottom: 1px solid var(--line);
+      }
+      .group summary {
+        line-height: 1.5;
+      }
+      .group span {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--soft);
+        display: block;
+        margin-left: 16px;
+      }
+      nav {
+        display: none;
+      }
+      .note {
+        font-size: 14px;
+        color: var(--soft);
+        margin: 20px 0;
+      }
+      @media (max-width: 980px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        main {
+          max-width: 500px;
+        }
+        nav {
+          display: flex;
+          margin: 16px 0;
+          gap: 6px;
+        }
+        nav a {
+          background: var(--ink);
+          color: var(--paper);
+          flex: 1;
+          font-size: 14px;
+        }
+        header {
+          margin-bottom: 12px;
+        }
+      }
+      @media (max-width: 365px) {
+        .body,
+        .hero,
+        .bar {
+          padding: 14px;
+        }
+        .week b {
+          width: 26px;
+          height: 26px;
+        }
+        .rank {
+          padding: 10px 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="brand">Shape 12 &nbsp; / &nbsp; Estudo 01</p>
+          <h1>Do treino à revisão</h1>
+        </div>
+        <p>
+          Prévia com dados fictícios. Experimente marcar séries, alterar cargas e buscar um aluno.
+        </p>
+      </header>
+      <nav aria-label="Etapas da proposta">
+        <a href="#home">Início</a><a href="#workout">Treino</a><a href="#coach">Personal</a>
+      </nav>
+      <div class="grid">
+        <section id="home">
+          <p class="caption"><b>01</b> Início do aluno</p>
+          <div class="screen">
+            <div class="hero">
+              <div class="row"><strong>Shape 12</strong><small>Quinta, 17 dez</small></div>
+              <h2>Olá, Lucas!</h2>
+              <p>Treino C · Pernas e glúteos</p>
+              <a href="#workout" class="cta">Continuar treino <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="body">
+              <div class="row">
+                <h3>Frequência</h3>
+                <span class="muted">2 dias</span>
+              </div>
+              <div class="week">
+                <span>Seg<b class="done">✓</b></span
+                ><span>Ter<b>15</b></span
+                ><span>Qua<b class="done">✓</b></span
+                ><span>Qui<b class="today">17</b></span
+                ><span>Sex<b>18</b></span
+                ><span>Sáb<b>19</b></span
+                ><span>Dom<b>20</b></span>
+              </div>
+              <div class="rank row"><strong>Ranking semanal</strong><span>40 pontos</span></div>
+              <div class="group">
+                <details>
+                  <summary>Avaliação física<span>Etapa 2 de 3 · Fotos de progresso</span></summary>
+                  <p>
+                    Você já respondeu à anamnese. Revise as fotos antes de enviar. Depois, siga para
+                    os cinco testes de movimento. A etapa aeróbica é opcional.
+                  </p>
+                </details>
+                <details>
+                  <summary>Meus arquivos<span>1 arquivo do personal</span></summary>
+                  <p>Orientações do treino C · PDF de exemplo</p>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="workout">
+          <p class="caption"><b>02</b> Registro de séries</p>
+          <div class="screen">
+            <div class="bar"><strong>Treino C</strong><span>Exercício 1 de 7</span></div>
+            <div class="body">
+              <div>
+                <p class="eyebrow">Pernas e glúteos</p>
+                <h2>Agachamento livre</h2>
+              </div>
+              <div class="row">
+                <strong id="total" aria-live="polite">2 de 4 séries</strong
+                ><span class="muted">Intervalo de 60 s</span>
+              </div>
+              <meter min="0" max="4" value="2" aria-label="Séries concluídas"></meter>
+              <div class="series">
+                <b>Série</b><b>Reps.</b><b>Kg</b><b>Feita</b> <span>1</span><span>12</span
+                ><input aria-label="Carga da série 1 em kg" inputmode="decimal" value="40" /><label
+                  ><input type="checkbox" aria-label="Série 1 concluída" checked
+                /></label>
+                <span>2</span><span>10</span
+                ><input aria-label="Carga da série 2 em kg" inputmode="decimal" value="40" /><label
+                  ><input type="checkbox" aria-label="Série 2 concluída" checked
+                /></label>
+                <span>3</span><span>8</span
+                ><input aria-label="Carga da série 3 em kg" inputmode="decimal" value="40" /><label
+                  ><input type="checkbox" aria-label="Série 3 concluída"
+                /></label>
+                <span>4</span><span>8</span
+                ><input aria-label="Carga da série 4 em kg" inputmode="decimal" value="40" /><label
+                  ><input type="checkbox" aria-label="Série 4 concluída"
+                /></label>
+              </div>
+              <p class="state" id="state" role="status">
+                Registro de exemplo · altere uma carga ou marque a próxima série.
+              </p>
+              <details>
+                <summary>Ver os próximos exercícios</summary>
+                <p>
+                  Leg press 45°, cadeira extensora, mesa flexora, stiff, elevação pélvica e
+                  panturrilha.
+                </p>
+              </details>
+            </div>
+          </div>
+        </section>
+        <section id="coach">
+          <p class="caption"><b>03</b> Revisão do personal</p>
+          <div class="screen">
+            <div class="bar"><strong>Shape 12</strong><span>Área do personal</span></div>
+            <div class="body">
+              <div>
+                <p class="eyebrow">Quinta, 17 de dezembro</p>
+                <h2>Para revisar</h2>
+              </div>
+              <input type="search" placeholder="Buscar por nome…" aria-label="Buscar aluno" />
+              <div class="row">
+                <h3>Alunos</h3>
+                <span class="muted" aria-live="polite" id="count">3 pendências</span>
+              </div>
+              <div class="group" id="people">
+                <details open>
+                  <summary>Juliana Lima<span>Avaliação enviada · hoje</span></summary>
+                  <p>
+                    5 testes de movimento concluídos. Confira os resultados antes de registrar a
+                    orientação.
+                  </p>
+                </details>
+                <details>
+                  <summary>Lucas Andrade<span>Comentário no treino · ontem</span></summary>
+                  <p>“O aparelho estava ocupado. Posso trocar a ordem dos exercícios?”</p>
+                </details>
+                <details>
+                  <summary>André Silva<span>Reavaliação disponível · há 3 dias</span></summary>
+                  <p>O ciclo de 60 dias terminou. O aluno ainda não iniciou a próxima avaliação.</p>
+                </details>
+              </div>
+              <p id="empty" class="muted" hidden>Nenhum aluno encontrado. Tente outro nome.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p class="note">
+        Recorte para revisão de layout. Os dados voltam ao estado inicial ao recarregar. Nenhum
+        arquivo, mensagem ou registro é enviado.
+      </p>
+    </main>
+    <script src="preview.js"></script>
+  </body>
+</html>

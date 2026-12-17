@@ -8,6 +8,10 @@ fictícios. A cópia tem histórico próprio e não contém as configurações d
 o banco, as migrações ou as anotações internas. O código das funções de servidor está em
 `supabase/functions/`. Não há binários nativos nesta edição.
 
+## Planejamento
+
+Consulte o [roadmap para web, Android e iOS](ROADMAP.md) e a [prévia de interface](prototypes/preview.png). Para interagir, abra `prototypes/preview.html` localmente após clonar a pasta. A proposta está separada das telas atuais.
+
 ## Experimentar no computador
 
 Com Python 3.10 ou superior, na raiz desta pasta, execute
