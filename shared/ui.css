@@ -1,0 +1,123 @@
+html:root {
+  --bg: #f2f5f9;
+  --txt: #102941;
+  --sub: #506580;
+  --marinho: #0f2a47;
+  --acento: #155ac8;
+  --ok: #087859;
+  --alerta: #94520d;
+  --borda: #dce4ee;
+  --mint: #79efce;
+  --paper: #fcfdff;
+}
+body {
+  font-family: "Avenir Next", Inter, sans-serif;
+  overflow-wrap: anywhere;
+}
+h1,
+h2 {
+  letter-spacing: -0.035em;
+  line-height: 1.17;
+}
+:where(a, button, input, select, summary) {
+  touch-action: manipulation;
+}
+body :focus-visible {
+  outline: 3px solid #d67622;
+  outline-offset: 3px;
+}
+:where(svg) {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.brand-mark {
+  color: var(--mint);
+}
+:where([hidden]) {
+  display: none !important;
+}
+.split-line,
+.app-brand,
+.icon-link,
+.app-action,
+.app-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.split-line,
+.app-heading {
+  justify-content: space-between;
+}
+.app-brand {
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.04em;
+  color: white;
+}
+.app-heading {
+  margin: 0 0 22px;
+  flex-wrap: wrap;
+}
+.app-heading h1 {
+  font-size: clamp(25px, 3.5vw, 34px);
+}
+.app-heading p {
+  font-size: 14px;
+  margin-top: 4px;
+}
+.app-action {
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 11px;
+  border: 0;
+  justify-content: center;
+  font:
+    700 14px Inter,
+    sans-serif;
+  background: var(--acento);
+  color: white;
+  cursor: pointer;
+}
+.app-action:hover {
+  background: #1047a1;
+}
+.icon-link {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--acento);
+  min-height: 44px;
+}
+.icon-link:hover {
+  text-decoration: underline;
+}
+.modal {
+  overscroll-behavior: contain;
+}
+.toast {
+  pointer-events: none;
+}
+#demo-faixa {
+  background: #dfebf7 !important;
+  color: #294565 !important;
+  padding: 4px !important;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+#demo-faixa a {
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

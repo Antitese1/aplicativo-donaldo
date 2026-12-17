@@ -13,15 +13,19 @@ CLIENT = re.compile(r"https://cdn\.jsdelivr\.net/npm/@supabase/supabase-js@[^'\"
 
 def build_demo(site):
     for folder in ("demos", "modelos", "treinos/videos"):
-        shutil.copytree(ROOT / folder, site / folder)
+        shutil.copytree(ROOT / folder, site / folder, ignore=shutil.ignore_patterns("* 2.*", ".*"))
     shutil.copytree(ROOT / "tests/demo", site / "_demo")
-    for folder in (ROOT, ROOT / "treinos"):
-        for source in folder.iterdir():
-            if not source.is_file() or source.suffix not in {".html", ".js", ".png", ".json", ".css"}:
+    for folder in (ROOT, ROOT / "treinos", ROOT / "modules", ROOT / "shared"):
+        sources = folder.rglob("*") if folder.name in {"modules", "shared"} else folder.iterdir()
+        for source in sources:
+            if not source.is_file() or " " in source.name or source.name.startswith("."):
                 continue
-            if source.name in {"config.js", "app-config.js", "vercel.json", "package.json", "package-lock.json"}:
+            if source.suffix not in {".html", ".js", ".png", ".json", ".css", ".svg"}:
+                continue
+            if source.name in {"config.js", "app-config.js", "vercel.json", "package.json", "package-lock.json", "eslint.config.js"}:
                 continue
             target = site / source.relative_to(ROOT)
+            target.parent.mkdir(exist_ok=True, parents=True)
             if source.suffix in {".js", ".html"}:
                 target = target.with_name(target.name.replace(".example.js", ".js"))
                 content = CLIENT.sub("/_demo/mock-supabase.js", source.read_text(encoding="utf-8"))
