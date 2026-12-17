@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Demonstração · Shape 12 App</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: #f3f5f9;
+        color: #1c2333;
+        margin: 0;
+        padding: 32px 16px;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0 0 4px;
+      }
+      p {
+        color: #56607a;
+        margin: 0 0 20px;
+        line-height: 1.5;
+      }
+      h2 {
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: #56607a;
+        margin: 24px 0 8px;
+      }
+      a.card {
+        display: block;
+        background: #fff;
+        border: 1px solid #e1e6ef;
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        text-decoration: none;
+        color: inherit;
+      }
+      a.card:hover {
+        border-color: #1a73e8;
+      }
+      a.card b {
+        display: block;
+        font-size: 16px;
+      }
+      a.card small {
+        color: #56607a;
+      }
+      .aviso {
+        background: #fff7d6;
+        border: 1px solid #f5d76e;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Modo demonstração</h1>
+      <p>
+        Cópia local do sistema com dados fictícios. Já entra logado: no professor como Donaldo, no
+        app do aluno como Lucas Andrade. Use apenas dados fictícios. O banco é simulado. Fontes,
+        vídeos externos e análise de movimento podem usar a internet.
+      </p>
+      <h2>Professor</h2>
+      <a class="card" href="/treinos/"
+        ><b>Área do personal</b
+        ><small
+          >Alunos, rotinas, biblioteca, feedbacks, frequência, retenção, links e desafios</small
+        ></a
+      >
+      <a class="card" href="/painel.html"
+        ><b>Painel da avaliação física</b
+        ><small>Resultados da anamnese, dos testes de movimento e da aeróbica</small></a
+      >
+      <h2>Aluno</h2>
+      <a class="card" href="/treinos/aluno.html"
+        ><b>App do aluno (Lucas)</b
+        ><small
+          >Início, treino do dia, cargas, aeróbico, ranking, fotos de progresso, chat de
+          dúvidas</small
+        ></a
+      >
+      <a class="card" href="/?a=demolucas0"
+        ><b>Avaliação física do Lucas</b
+        ><small>Já concluída: mostra o resultado e a reavaliação</small></a
+      >
+      <a class="card" href="/?a=demojuliana3"
+        ><b>Avaliação física da Juliana</b
+        ><small>Em andamento: anamnese e testes por vídeo (pede a câmera)</small></a
+      >
+      <a class="card" href="/treinos/cadastro.html?c=desafio30"
+        ><b>Página pública do Desafio 30 dias</b><small>Inscrição pelo link de cadastro</small></a
+      >
+      <h2>Dados</h2>
+      <p class="aviso">
+        O que você mudar fica salvo só neste navegador. Para voltar aos dados iniciais, abra
+        <a href="/_demo/index.html?zerar-demo">este link</a>.
+      </p>
+    </main>
+    <script type="module">
+      import "/_demo/mock-supabase.js";
+    </script>
+  </body>
+</html>

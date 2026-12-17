@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel do Professor</title>
+<meta name="theme-color" content="#0b0f15">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b0f15;--card:#131a24;--card2:#1a2330;--txt:#eef2f7;--sub:#93a0b4;--acento:#5cc8ff;--ok:#2fe08a;--ruim:#ff4d5e;--alerta:#ffc24d;--borda:#243042}
+  *{box-sizing:border-box;margin:0}
+  html,body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .app{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+  .topo{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acento),#2f7dff);display:grid;place-items:center;font-weight:800;color:#06121d;flex:none}
+  .topo b{font-size:15px}.topo span{display:block;font-size:12px;color:var(--sub)}
+  .topo .sair{margin-left:auto}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.4px;margin-bottom:6px}
+  h2{font-size:18px;font-weight:800;margin-bottom:10px}
+  h3{font-size:15px;font-weight:700;margin:14px 0 8px}
+  p{color:var(--sub);line-height:1.5;font-size:14.5px}
+  .card{background:var(--card);border:1px solid var(--borda);border-radius:18px;padding:16px;margin:14px 0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:11px 16px;font:600 14.5px Inter,sans-serif;cursor:pointer;text-decoration:none}
+  .btn.pri{background:var(--acento);color:#04121e}.btn.ok{background:var(--ok);color:#04121e}
+  .btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--borda)}
+  .btn.peq{padding:7px 11px;font-size:13px;border-radius:10px}
+  .btn.larg{width:100%;margin-top:10px;padding:14px}
+  input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--borda);color:var(--txt);border-radius:12px;padding:11px 12px;font:500 15px Inter,sans-serif}
+  textarea{resize:vertical;min-height:120px;line-height:1.5}
+  label{display:block;font-size:12.5px;color:var(--sub)}
+  label input,label select{margin-top:5px}
+  .grade{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .erro{color:var(--ruim);font-size:14px;margin-top:8px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .kpi{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:14px}
+  .kpi b{display:block;font-size:28px;font-weight:800}.kpi small{color:var(--sub);font-size:12.5px}
+  .barra{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 6px}
+  .barra input{flex:1;min-width:180px}
+  .lista{display:grid;gap:8px}
+  .linha{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:12px 14px;cursor:pointer;width:100%;text-align:left;color:var(--txt);font:inherit}
+  .linha:hover{border-color:#34445c}
+  .av{width:38px;height:38px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-weight:800;color:var(--acento);flex:none}
+  .linha .nm{flex:1;min-width:0}.linha .nm b{display:block;font-size:15px}.linha .nm small{color:var(--sub);font-size:12.5px}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .tag{font-size:12px;font-weight:700;padding:5px 9px;border-radius:99px;background:var(--card2);color:var(--sub);white-space:nowrap}
+  .tag.ok{background:rgba(47,224,138,.14);color:var(--ok)}.tag.ruim{background:rgba(255,77,94,.14);color:var(--ruim)}
+  .tag.alerta{background:rgba(255,194,77,.14);color:var(--alerta)}.tag.azul{background:rgba(92,200,255,.14);color:var(--acento)}
+  .oculto{display:none!important}
+  .voltar{background:none;border:0;color:var(--acento);font:600 14px Inter,sans-serif;cursor:pointer;padding:0;margin-bottom:12px}
+  .cab{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .cab .acoes{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .link{display:flex;gap:8px;align-items:center;background:var(--card2);border-radius:12px;padding:8px 8px 8px 12px;margin-top:10px}
+  .link code{flex:1;font-size:12.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .abas{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 4px}
+  .aba{border:1px solid var(--borda);background:var(--card2);color:var(--txt);font:600 13.5px Inter,sans-serif;padding:9px 13px;border-radius:99px;cursor:pointer}
+  .aba.sel{background:rgba(92,200,255,.15);border-color:var(--acento);color:var(--acento)}
+  .testes{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .teste{background:var(--card2);border-radius:14px;padding:12px 14px}
+  .teste .tt{display:flex;align-items:center;gap:10px;margin-bottom:6px}.teste .tt b{flex:1;font-size:14.5px}
+  .nota{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+  .n3{background:rgba(47,224,138,.15);color:var(--ok)}.n2{background:rgba(255,194,77,.15);color:var(--alerta)}.n1,.n0{background:rgba(255,77,94,.15);color:var(--ruim)}.n-{background:var(--card);color:var(--sub)}
+  .teste ul{list-style:none;padding:0;font-size:13px;color:var(--sub);line-height:1.55}
+  .teste li b{color:var(--txt);font-weight:600}
+  .ach{font-size:12.5px;margin-top:6px;padding-left:10px;border-left:3px solid var(--c);color:var(--sub);line-height:1.45}
+  .ach b{color:var(--txt)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--borda);text-align:center}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--sub);font-weight:600;font-size:12.5px}
+  .seta{font-size:12px;font-weight:800;margin-left:4px}
+  .anam{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 18px;font-size:13.5px}
+  .anam div{padding:6px 0;border-bottom:1px solid var(--borda)}
+  .anam span{display:block;color:var(--sub);font-size:12px}
+  .flag{background:rgba(255,77,94,.1);border:1px solid rgba(255,77,94,.4);color:var(--ruim);border-radius:12px;padding:10px 12px;font-size:13.5px;margin:8px 0}
+  .fotos{display:flex;gap:8px;flex-wrap:wrap}.fotos a img{width:120px;height:160px;object-fit:cover;border-radius:12px;border:1px solid var(--borda)}
+  .zona{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--card2);margin-top:6px;border-left:5px solid var(--c);font-size:13.5px}
+  .zona b{min-width:60px}.zona span{color:var(--sub)}.zona .v{margin-left:auto;font-weight:800;color:var(--c)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;z-index:5}
+  .modal .card{width:100%;max-width:520px;max-height:90vh;overflow:auto}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1a2330;border:1px solid var(--borda);padding:12px 16px;border-radius:12px;font-size:14px;z-index:9}
+  @media (max-width:560px){.kpis{grid-template-columns:1fr 1fr 1fr}.kpi b{font-size:22px}.linha .tags{display:none}.linha .tags.cel{display:flex}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topo">
+    <div class="logo">FA</div>
+    <div><b>Painel do Professor</b><span>Ferramenta de Avaliação</span></div>
+    <button class="btn sec peq sair oculto" id="sair">Sair</button>
+  </div>
+
+  <!-- login -->
+  <section id="v-login" class="oculto">
+    <div class="card" style="max-width:420px;margin:30px auto">
+      <h1 id="lg-tit">Entrar</h1>
+      <p id="lg-sub" style="margin-bottom:14px">Acesse seus alunos e avaliações.</p>
+      <form id="lg-f" autocomplete="on" onsubmit="event.preventDefault();document.getElementById('lg-ir').click()">
+      <div class="grade" style="grid-template-columns:1fr">
+        <label>E-mail<input id="lg-email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" autocorrect="off"></label>
+        <label>Senha<input id="lg-senha" name="password" type="password" autocomplete="current-password"></label>
+      </div>
+      <button class="btn pri larg" id="lg-ir" type="button">Entrar</button>
+      <button class="btn sec larg" id="lg-troca" type="button">Criar minha conta</button>
+      <div class="erro" id="lg-erro"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- lista -->
+  <section id="v-lista" class="oculto">
+    <h1>Seus alunos</h1>
+    <div class="kpis" id="kpis"></div>
+    <div class="barra">
+      <input id="busca" placeholder="Buscar aluno">
+      <select id="filtro" style="width:auto"><option value="">Todos</option><option value="revisar">Para revisar</option><option value="reavaliar">Reavaliação vencida</option><option value="aguardando">Aguardando aluno</option></select>
+      <button class="btn pri" id="novo">+ Novo aluno</button>
+    </div>
+    <div class="lista" id="lista"></div>
+  </section>
+
+  <!-- aluno -->
+  <section id="v-aluno" class="oculto">
+    <button class="voltar" id="voltar">← Todos os alunos</button>
+    <div id="aluno"></div>
+  </section>
+</div>
+
+<div class="modal oculto" id="m-novo">
+  <div class="card">
+    <h2 id="mn-tit">Novo aluno</h2>
+    <div class="grade">
+      <label style="grid-column:1/-1">Nome completo *<input id="mn-nome"></label>
+      <label>WhatsApp<input id="mn-whats" type="tel" placeholder="17 99999-9999"></label>
+      <label>Sexo<select id="mn-sexo"><option value="">—</option><option value="F">Feminino</option><option value="M">Masculino</option></select></label>
+      <label>Nascimento<input id="mn-nasc" type="date"></label>
+      <label>Altura (cm)<input id="mn-alt" type="number" inputmode="numeric"></label>
+    </div>
+    <p style="font-size:12.5px;margin-top:10px">O resto o aluno preenche na anamnese pelo link.</p>
+    <div class="erro" id="mn-erro"></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" id="mn-ok">Salvar</button><button class="btn sec" id="mn-cancela">Cancelar</button></div>
+  </div>
+</div>
+
+<script type="module" src="painel.js?v=20261213a"></script>
+</body>
+</html>

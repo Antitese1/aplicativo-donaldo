@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script>/* link de convite ou de nova senha do app de treinos */ if ((/access_token/.test(location.hash) && /type=(invite|recovery)/.test(location.hash)) || /error_code=/.test(location.hash)) location.replace("/treinos/aluno.html" + location.hash);</script>
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ferramenta de Avaliação</title>
+<meta name="theme-color" content="#0b0f15">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0f15; --card:#131a24; --card2:#1a2330; --txt:#eef2f7; --sub:#93a0b4;
+    --acento:#5cc8ff; --ok:#2fe08a; --ruim:#ff4d5e; --alerta:#ffc24d; --borda:#243042;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100dvh}
+  .app{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+  .topo{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acento),#2f7dff);display:grid;place-items:center;font-weight:800;color:#06121d}
+  .topo b{font-size:15px;letter-spacing:.2px}
+  .topo span{display:block;font-size:12px;color:var(--sub)}
+  .passo{display:none;animation:entra .35s ease}
+  .passo.ativo{display:block}
+  @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h1{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.5px;margin-bottom:10px}
+  h2{font-size:20px;font-weight:800;margin-bottom:8px}
+  p{color:var(--sub);line-height:1.5;font-size:15px}
+  .tag{display:inline-block;font-size:12px;font-weight:600;color:var(--acento);background:rgba(92,200,255,.12);border:1px solid rgba(92,200,255,.3);padding:4px 10px;border-radius:99px;margin-bottom:14px}
+  .card{background:var(--card);border:1px solid var(--borda);border-radius:18px;padding:16px;margin:16px 0}
+  canvas.palco{width:100%;display:block;border-radius:14px;background:radial-gradient(120% 80% at 50% 0%,#1a2638 0%,#0d131c 70%)}
+  .lista{list-style:none;padding:0;display:grid;gap:10px}
+  .lista li{display:flex;gap:10px;font-size:14.5px;line-height:1.45;color:var(--txt)}
+  .lista li i{flex:none;width:24px;height:24px;border-radius:8px;background:var(--card2);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:var(--acento)}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:16px;font:600 16px Inter,sans-serif;cursor:pointer;margin-top:12px;transition:transform .1s}
+  .btn:active{transform:scale(.98)}
+  .btn.pri{background:var(--acento);color:#04121e}
+  .btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--borda)}
+  .btn.ruim{background:rgba(255,77,94,.15);color:var(--ruim);border:1px solid rgba(255,77,94,.4)}
+  .dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  input[type=file]{display:none}
+  .barra{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:18px 0 8px}
+  .barra div{height:100%;width:0;background:linear-gradient(90deg,var(--acento),var(--ok));transition:width .2s}
+  .nota{display:flex;align-items:center;gap:16px}
+  .nota .n{width:84px;height:84px;border-radius:22px;display:grid;place-items:center;font-size:44px;font-weight:800;flex:none}
+  .n3{background:rgba(47,224,138,.15);color:var(--ok);border:2px solid var(--ok)}
+  .n2{background:rgba(255,194,77,.15);color:var(--alerta);border:2px solid var(--alerta)}
+  .n1,.n0{background:rgba(255,77,94,.15);color:var(--ruim);border:2px solid var(--ruim)}
+  .achado{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--borda)}
+  .achado:first-child{border-top:0}
+  .achado .pt{flex:none;width:10px;height:10px;border-radius:99px;margin-top:6px}
+  .achado b{display:block;font-size:15px;margin-bottom:2px}
+  .achado p{font-size:14px}
+  .musc{display:grid;gap:6px;margin-top:8px;font-size:13px}
+  .musc div{background:var(--card2);border-radius:10px;padding:8px 10px;color:var(--sub);line-height:1.4}
+  .musc b{display:inline;font-size:13px;color:var(--txt)}
+  .legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:10px}
+  .legenda span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+  .aviso{font-size:12px;color:var(--sub);line-height:1.5;margin-top:18px}
+  .erro{color:var(--ruim);font-size:14px;margin-top:10px}
+  video#v{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+  video#v.mostra{position:static;display:block;width:100%;height:auto;max-height:50vh;opacity:1;border-radius:14px;margin-top:14px;background:#000;object-fit:contain}
+  .reps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{border:1px solid var(--borda);background:var(--card2);color:var(--txt);font:600 13px Inter,sans-serif;padding:8px 12px;border-radius:99px;cursor:pointer}
+  .chip.ok{color:var(--ok)} .chip.ruim{color:var(--ruim)}
+  .chip.sel{border-color:currentColor;background:rgba(92,200,255,.08)}
+  .med{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .med div{background:var(--card2);border-radius:12px;padding:10px;text-align:center}
+  .med b{display:block;font-size:20px}
+  .med small{font-size:11px;color:var(--sub)}
+  .menu{display:grid;gap:10px}
+  .item{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:14px;cursor:pointer;text-align:left;width:100%;color:var(--txt);font:inherit}
+  .item:active{transform:scale(.99)}
+  .item .num{flex:none;width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-weight:800;color:var(--acento)}
+  .item b{display:block;font-size:15.5px}
+  .item small{color:var(--sub);font-size:12.5px}
+  .item .st{margin-left:auto;flex:none;font-weight:800;font-size:13px;padding:6px 10px;border-radius:99px;background:var(--card2);color:var(--sub)}
+  .st.n3{background:rgba(47,224,138,.15);color:var(--ok);border:0} .st.n2{background:rgba(255,194,77,.15);color:var(--alerta);border:0} .st.n1,.st.n0{background:rgba(255,77,94,.15);color:var(--ruim);border:0}
+  .campos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .campos label{font-size:12px;color:var(--sub)}
+  .campos input,.campos select{width:100%;margin-top:4px;background:var(--card2);border:1px solid var(--borda);color:var(--txt);border-radius:10px;padding:10px;font:600 15px Inter,sans-serif}
+  video.demo{width:100%;display:block;border-radius:14px;background:#0d131c;max-height:60vh;object-fit:contain}
+  .zona{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--card2);margin-top:8px;border-left:5px solid var(--c)}
+  .zona b{font-size:15px;display:block} .zona small{color:var(--sub);font-size:12.5px} .zona .v{margin-left:auto;font-weight:800;font-size:16px;color:var(--c);white-space:nowrap}
+  .an-prog{display:flex;gap:6px;margin-bottom:14px}.an-prog span{flex:1;height:5px;border-radius:9px;background:var(--card2)}.an-prog span.on{background:var(--acento)}
+  .an-campo{padding:12px 0;border-top:1px solid var(--borda)}.an-campo:first-child{border-top:0;padding-top:0}
+  .an-rot{font-weight:600;font-size:15px;line-height:1.35;margin-bottom:8px}.an-rot i{color:var(--ruim);font-style:normal}
+  .an-nota{display:block;color:var(--sub);font-size:12.5px;margin:-4px 0 8px}
+  .an-in{width:100%;background:var(--card2);border:1px solid var(--borda);color:var(--txt);border-radius:12px;padding:12px;font:500 16px Inter,sans-serif}
+  textarea.an-in{resize:vertical}
+  .an-ops{display:flex;flex-wrap:wrap;gap:8px}
+  .an-op{border:1px solid var(--borda);background:var(--card2);color:var(--txt);font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:12px;cursor:pointer}
+  .an-op.sel{background:rgba(92,200,255,.15);border-color:var(--acento);color:var(--acento)}
+  .an-esc .an-op{flex:1 0 34px;padding:10px 0;text-align:center}
+  .alerta-box{background:rgba(255,194,77,.1);border:1px solid rgba(255,194,77,.4);color:var(--alerta);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;margin:12px 0}
+  .item.trava{opacity:.55}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1a2330;border:1px solid var(--borda);color:var(--txt);padding:12px 16px;border-radius:12px;font-size:14px;z-index:9;max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+  .toast.erro{border-color:var(--ruim);color:var(--ruim)}
+  .ola{background:linear-gradient(135deg,rgba(92,200,255,.14),rgba(47,224,138,.08));border:1px solid rgba(92,200,255,.3);border-radius:16px;padding:14px 16px;margin:14px 0}
+  .ola b{font-size:16px}.ola p{font-size:14px;margin-top:4px}
+  .reco{white-space:pre-wrap;color:var(--txt);font-size:14px;line-height:1.5;margin-top:8px;background:var(--card2);border-radius:12px;padding:10px 12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topo">
+    <div class="logo">FA</div>
+    <div><b>Ferramenta de Avaliação</b><span>Avaliação de movimento funcional</span></div>
+  </div>
+
+  <!-- 0. menu -->
+  <section class="passo ativo" id="p-menu">
+    <span class="tag">Avaliação física</span>
+    <h1>Avaliação de movimento</h1>
+    <p>Comece pela anamnese, depois faça os 5 testes de movimento. A avaliação aeróbica é opcional.</p>
+    <div class="card" style="display:none">
+      <h2 style="font-size:15px;margin-bottom:10px">Seus dados</h2>
+      <div class="campos">
+        <label>Sexo<select id="pf-sexo"><option value="M">Masculino</option><option value="F">Feminino</option></select></label>
+        <label>Idade<input id="pf-idade" type="number" inputmode="numeric" min="10" max="99" placeholder="anos"></label>
+        <label>Altura<input id="pf-altura" type="number" inputmode="numeric" min="120" max="220" placeholder="cm"></label>
+      </div>
+    </div>
+    <div id="aluno-banner"></div>
+    <div class="menu" id="menu"></div>
+    <div id="envio"></div>
+    <p class="aviso">Triagem de movimento. Não substitui avaliação médica ou fisioterapêutica.</p>
+  </section>
+
+  <section class="passo" id="p-anam"><div id="anam"></div></section>
+
+  <!-- genérico: capa + instruções dos testes 2-5 -->
+  <section class="passo" id="p-t-capa">
+    <span class="tag" id="tc-tag">Teste</span>
+    <h1 id="tc-tit"></h1>
+    <p id="tc-desc"></p>
+    <div id="tc-dor"></div>
+    <div class="card"><video class="demo" id="tc-demo" autoplay loop muted playsinline></video></div>
+    <h2>Como fazer</h2>
+    <div class="card"><ul class="lista" id="tc-como"></ul></div>
+    <h2>Como filmar</h2>
+    <div class="card"><ul class="lista" id="tc-filmar"></ul></div>
+    <label class="btn pri" for="arq-t">Gravar / enviar vídeo</label>
+    <input type="file" id="arq-t" accept="video/*">
+    <button class="btn sec" data-ir="p-menu">Voltar aos testes</button>
+  </section>
+
+  <!-- genérico: laudo dos testes 2-5 -->
+  <section class="passo" id="p-t-laudo">
+    <span class="tag" id="tl-tag">Seu resultado</span>
+    <div class="card nota">
+      <div class="n" id="tl-n">3</div>
+      <div><h2 id="tl-tit" style="margin:0 0 4px"></h2><p id="tl-txt" style="font-size:14px"></p></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:16px;margin-bottom:10px">Seu movimento</h2>
+      <canvas class="palco" id="cv-t"></canvas>
+      <div class="dupla">
+        <button class="btn sec" id="tl-pausa" style="margin-top:10px;padding:12px">⏸ Pausar</button>
+        <button class="btn sec" id="tl-vel" style="margin-top:10px;padding:12px">🐢 Lento</button>
+      </div>
+      <div class="reps" id="tl-reps" style="margin-top:12px"></div>
+      <div class="legenda" id="tl-leg"></div>
+      <div class="med" id="tl-med"></div>
+    </div>
+    <div class="card"><h2 style="font-size:16px">O que vimos</h2><div id="tl-achados"></div></div>
+    <button class="btn pri" data-ir="p-menu">Próximo teste</button>
+    <button class="btn sec" id="tl-refazer">Refazer este teste</button>
+    <p class="aviso">Esta avaliação é uma triagem de movimento e não substitui avaliação médica ou fisioterapêutica. Seu professor vai revisar o resultado e te mandar as orientações.</p>
+  </section>
+
+  <!-- avaliação aeróbica -->
+  <section class="passo" id="p-aer">
+    <span class="tag">Opcional</span>
+    <h1>Avaliação aeróbica</h1>
+    <div id="aer-trava"></div>
+    <p>Teste crescente na esteira para descobrir o seu VO2 máximo e as suas zonas de treino.</p>
+    <h2>Como fazer</h2>
+    <div class="card"><ul class="lista">
+      <li><i>1</i><span>Aquecimento de 1 a 2 minutos caminhando leve.</span></li>
+      <li><i>2</i><span>Comece o teste a <b>&nbsp;6 km/h</b> (iniciante pode começar em 4 ou 5 km/h), com a esteira sem inclinação.</span></li>
+      <li><i>3</i><span>A cada <b>&nbsp;2 minutos</b>, aumente 1 km/h (7, 8, 9…).</span></li>
+      <li><i>4</i><span>No fim de cada etapa, guarde como se sentiu de 0 a 10 (0 = muito leve, 10 = máximo).</span></li>
+      <li><i>5</i><span>Vá até não conseguir manter a velocidade. Essa é a sua intensidade final.</span></li>
+    </ul></div>
+    <h2>Seu resultado</h2>
+    <div class="card">
+      <div class="campos" style="grid-template-columns:1fr 1fr">
+        <label>Velocidade inicial<select id="aer-ini"><option value="4">4 km/h</option><option value="5">5 km/h</option><option value="6" selected>6 km/h</option></select></label>
+        <label>Velocidade final (km/h)<select id="aer-vel"></select></label>
+        <label style="grid-column:1/-1">Quanto tempo aguentou na velocidade final?<select id="aer-seg"><option value="120">Os 2 minutos</option><option value="90">1 min 30 s</option><option value="60">1 minuto</option><option value="30">30 segundos</option><option value="0">Menos de 30 s</option></select></label>
+      </div>
+      <h2 style="font-size:15px;margin:16px 0 4px">Como se sentiu em cada etapa</h2><p style="font-size:13px;margin-bottom:8px">0 = muito leve · 10 = máximo</p>
+      <div class="campos" id="aer-etapas"></div>
+      <button class="btn pri" id="aer-calc">Ver minhas zonas</button>
+    </div>
+    <div id="aer-res"></div>
+    <button class="btn sec" data-ir="p-menu">Voltar aos testes</button>
+    <p class="aviso">Faça o teste apenas se estiver liberado para atividade física intensa. Pare se sentir tontura, dor no peito ou falta de ar fora do normal.</p>
+  </section>
+
+  <!-- 1. capa -->
+  <section class="passo" id="p-capa">
+    <span class="tag">Teste 1 de 5</span>
+    <h1>Agachamento profundo</h1>
+    <p>Esse teste mostra como seu tornozelo, quadril, coluna e ombros trabalham juntos. Você grava um vídeo curto e a ferramenta analisa seu movimento e gera seu resultado.</p>
+    <div class="card"><video class="demo" src="demos/agachamento.mp4?v=20261217a" autoplay loop muted playsinline></video>
+    </div>
+    <button class="btn pri" data-ir="p-como">Começar</button>
+    <button class="btn sec" data-ir="p-menu">Voltar aos testes</button>
+  </section>
+
+  <!-- 2. como gravar -->
+  <section class="passo" id="p-como">
+    <span class="tag">Como fazer</span>
+    <h2>Prepare o teste</h2>
+    <div class="card">
+      <ul class="lista">
+        <li><i>1</i>Pegue um cabo de vassoura. Segure com os braços esticados à frente, na altura dos ombros.</li>
+        <li><i>2</i>Pés na largura do quadril, pontas para frente.</li>
+        <li><i>3</i>Desça devagar o máximo que conseguir, levando o bastão para cima da cabeça, com os calcanhares no chão. Suba voltando os braços à frente. Faça 3 vezes.</li>
+      </ul>
+    </div>
+    <h2>Como filmar</h2>
+    <div class="card">
+      <ul class="lista">
+        <li><i>📱</i>Celular <b>&nbsp;de lado&nbsp;</b> para você, na altura do quadril, a uns 3 metros.</li>
+        <li><i>🧍</i>O corpo inteiro precisa aparecer, dos pés até o bastão.</li>
+        <li><i>💡</i>Lugar bem iluminado, roupa justa de preferência.</li>
+        <li><i>⏱️</i>Pode apertar para gravar e ir para o lugar com calma. A análise só começa quando você estiver parado, de lado, com os braços esticados segurando o bastão.</li>
+      </ul>
+    </div>
+    <label class="btn pri" for="arq1">Gravar / enviar vídeo</label>
+    <input type="file" id="arq1" accept="video/*">
+    <button class="btn sec" data-ir="p-capa">Voltar</button>
+  </section>
+
+  <!-- 3. processando -->
+  <section class="passo" id="p-proc">
+    <span class="tag">Analisando</span>
+    <h2 id="proc-tit">Lendo seu movimento…</h2>
+    <p id="proc-txt" aria-live="polite">Estamos encontrando suas articulações quadro a quadro. Leva alguns segundos e tudo roda no seu celular.</p>
+    <div class="barra" role="progressbar" aria-label="Progresso da análise" aria-valuemin="0" aria-valuemax="100"><div id="barra"></div></div>
+    <p id="proc-pct" style="font-size:13px">0%</p>
+    <div id="proc-erro" class="erro" role="alert"></div>
+    <button class="btn sec" id="proc-voltar" data-ir="p-como" style="display:none">Gravar de novo</button>
+  </section>
+
+  <!-- 4. dor -->
+  <section class="passo" id="p-dor">
+    <span class="tag">Pergunta rápida</span>
+    <h2>Você sentiu dor durante o teste?</h2>
+    <p>Dor em qualquer parte do corpo durante o movimento muda o resultado.</p>
+    <div class="dupla">
+      <button class="btn ruim" id="dor-sim">Sim, senti dor</button>
+      <button class="btn sec" id="dor-nao">Não senti</button>
+    </div>
+  </section>
+
+  <!-- 5. reteste -->
+  <section class="passo" id="p-reteste">
+    <span class="tag">Reteste</span>
+    <h2>Mais uma tentativa, com o calcanhar apoiado</h2>
+    <p>Seu agachamento ainda não atingiu todos os critérios. Agora coloque os <b style="color:var(--txt)">calcanhares em cima de um livro</b> (uns 5 cm de altura), com as pontas dos pés no chão, e grave de novo do mesmo jeito.</p>
+    <label class="btn pri" for="arq2">Gravar reteste</label>
+    <input type="file" id="arq2" accept="video/*">
+    <button class="btn sec" id="pular-reteste">Pular e ver resultado</button>
+  </section>
+
+  <!-- 6. laudo -->
+  <section class="passo" id="p-laudo">
+    <span class="tag">Seu resultado</span>
+    <div class="card nota">
+      <div class="n" id="nota-n">3</div>
+      <div><h2 id="nota-tit" style="margin:0 0 4px"></h2><p id="nota-txt" style="font-size:14px"></p></div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:16px;margin-bottom:10px">Seu movimento x o ideal</h2>
+      <canvas class="palco" id="cv-replay" width="720" height="1280"></canvas>
+      <div class="dupla">
+        <button class="btn sec" id="rp-pausa" style="margin-top:10px;padding:12px">⏸ Pausar</button>
+        <button class="btn sec" id="rp-vel" style="margin-top:10px;padding:12px">🐢 Lento</button>
+      </div>
+      <div class="reps" id="reps" style="margin-top:12px"></div>
+      <div class="legenda">
+        <span style="--c:#5cc8ff">canela</span>
+        <span style="--c:var(--ok)">tronco/coxa no ideal</span>
+        <span style="--c:var(--ruim)">fora do ideal</span>
+        <span style="--c:rgba(92,200,255,.6)">- - - onde o tronco deveria estar</span>
+      </div>
+      <div class="med" id="medidas"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:16px">O que vimos</h2>
+      <div id="achados"></div>
+    </div>
+
+    <button class="btn pri" id="baixar">Salvar meu resultado</button>
+    <button class="btn pri" data-ir="p-menu" style="background:var(--ok)">Próximo teste</button>
+    <button class="btn sec" id="refazer">Refazer o teste</button>
+    <p class="aviso">Esta avaliação é uma triagem de movimento e não substitui avaliação médica ou fisioterapêutica. Seu professor vai revisar o resultado e te mandar as orientações.</p>
+  </section>
+
+  <video id="v" playsinline muted preload="auto"></video>
+</div>
+<script type="module" src="main.js?v=202612171400"></script>
+</body>
+</html>
